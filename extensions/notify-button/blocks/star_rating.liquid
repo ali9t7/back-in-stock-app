@@ -1,0 +1,79 @@
+
+{% if product.selected_or_first_available_variant.available == false %}
+  <div class="back-in-stock-form">
+    <h3>Notify me when available</h3>
+    <form id="back-in-stock-form">
+      <input type="hidden" name="shop" value="{{ shop.permanent_domain }}">
+      <input type="hidden" name="variantId" value="{{ product.selected_or_first_available_variant.id }}">
+      
+      <label for="phone-number">Phone Number</label>
+      <input type="tel" id="phone-number" name="phoneNumber" placeholder="+1234567890" required>
+      
+      <button type="submit">Notify Me</button>
+    </form>
+    <p id="form-message" style="display:none;"></p>
+  </div>
+
+  <script>
+    document.getElementById('back-in-stock-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+      const messageElement = document.getElementById('form-message');
+
+      try {
+        const response = await fetch('/apps/notify', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data),
+        });
+
+        if (response.ok) {
+          messageElement.textContent = "Thanks! We'll notify you when it's back.";
+          messageElement.style.color = "green";
+          form.style.display = "none";
+        } else {
+          messageElement.textContent = "Something went wrong. Please try again.";
+          messageElement.style.color = "red";
+        }
+      } catch (error) {
+        messageElement.textContent = "Error submitting form.";
+        messageElement.style.color = "red";
+      }
+      messageElement.style.display = "block";
+    });
+  </script>
+
+  <style>
+    .back-in-stock-form {
+      padding: 20px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+    .back-in-stock-form input {
+      display: block;
+      width: 100%;
+      padding: 8px;
+      margin: 10px 0;
+    }
+    .back-in-stock-form button {
+      padding: 10px 20px;
+      background-color: black;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Back in Stock Form",
+  "target": "section",
+  "settings": []
+}
+{% endschema %}
